@@ -1,0 +1,9 @@
+{
+  "name": "aheeraa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AHEERAA live board with owner panel, support tickets and payment gateway settings",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

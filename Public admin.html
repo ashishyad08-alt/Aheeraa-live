@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" />
+<title>AHEERAA Owner Panel</title><link rel="icon" href="/favicon.png" />
+<style>
+:root{--ivory:#F7F6F1;--ink:#1B1C20;--gold:#C9A24A;--gold-d:#8F6B1C;--rule:#E3DDCB;--sage:#2D6A4F;--red:#A32020}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ivory);color:var(--ink);font:400 14.5px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-d);outline-offset:2px}
+.hidden{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{background:var(--ink);color:var(--ivory);position:sticky;top:0;z-index:10}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:58px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+header b{font:700 20px Georgia,serif;letter-spacing:.12em}
+nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+nav button{background:none;border:0;color:#CFC9B8;padding:8px 12px;border-radius:8px;white-space:nowrap;font-weight:600}
+nav button[aria-selected=true]{background:var(--gold);color:var(--ink)}
+.btn{border:0;border-radius:8px;padding:8px 14px;font-weight:700;background:var(--ink);color:var(--ivory)}
+.btn.g{background:var(--gold);color:var(--ink)}.btn.r{background:var(--red);color:#fff}.btn.s{background:var(--sage);color:#fff}.btn.l{background:#fff;color:var(--ink);border:1px solid var(--rule)}
+.btn.sm{padding:5px 10px;font-size:13px}
+main{padding:22px 0 60px}
+h2{font:700 26px Georgia,serif;margin-bottom:12px}
+.card{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:18px;margin-bottom:16px}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 3px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid #CFC8B2;border-radius:8px;background:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#EFEAD9}
+.t-live,.t-resolved{background:#DDF0E5;color:#1D5A3E}.t-pending,.t-open{background:#FFF1C9;color:#7A5A00}.t-rejected{background:#FBE0E0;color:var(--red)}.t-progress{background:#DCE8FA;color:#1F4E8C}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;padding:8px;border-bottom:2px solid var(--ink);font-size:12.5px;color:#625F57}td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.acts{display:flex;gap:5px;flex-wrap:wrap}
+.msg{padding:9px 12px;border-radius:8px;margin-bottom:12px;font-weight:600}.msg.ok{background:#E7F3EC;color:#1D5A3E}.msg.err{background:#FDECEC;color:#9B1C1C}.msg.warn{background:#FFF1C9;color:#7A5A00}
+.login{max-width:380px;margin:12vh auto}
+small.h{color:#625F57;font-weight:400}
+@media(max-width:700px){.g2{grid-template-columns:1fr}}
+</style></head><body>
+
+<div id="loginView" class="wrap login hidden">
+ <div class="card"><h2>Owner Login</h2><div id="lErr"></div>
+ <form id="lForm"><label for="lp">Owner password</label><input id="lp" type="password" required autocomplete="current-password" />
+ <p style="margin-top:14px"><button class="btn g" type="submit" style="width:100%">Unlock</button></p></form></div>
+</div>
+
+<div id="app" class="hidden">
+<header><div class="wrap"><b>AHEERAA</b><span class="tag" style="background:#3a3b40;color:#CFC9B8">Owner</span>
+<nav id="nav"><button data-t="entries" aria-selected="true">Bids <span id="bBadge"></span></button><button data-t="tickets" aria-selected="false">Support <span id="tBadge"></span></button><button data-t="pay" aria-selected="false">Payments</button><button data-t="settings" aria-selected="false">Settings</button><button data-t="cycle" aria-selected="false">Cycle &amp; Reset</button></nav>
+<button class="btn l sm" id="logout">Log out</button></div></header>
+<main class="wrap">
+ <div id="warn"></div><div id="flash"></div>
+ <section id="t-entries"><h2>Bids</h2><div class="card scroll"><table><thead><tr><th>Status</th><th>Bidder</th><th>Pitch</th><th>Amount</th><th>Contact</th><th></th></tr></thead><tbody id="eBody"></tbody></table></div></section>
+ <section id="t-tickets" class="hidden"><h2>Support tickets</h2><div id="tList"></div></section>
+ <section id="t-pay" class="hidden"><h2>Payment gateway</h2>
+  <form class="card" id="payForm">
+   <p class="h" style="margin-bottom:6px">Keep this <b>Off</b> until your GST and current account are linked with the gateway. While Off, visitors see UPI / bank transfer instructions and you approve each bid by hand.</p>
+   <div class="g2"><div><label>Mode</label><select name="paymentMode"><option value="off">Off (manual UPI / bank)</option><option value="test">Test mode</option><option value="live">Live</option></select></div><div><label>Provider</label><select disabled><option>Razorpay</option></select></div></div>
+   <div class="g2"><div><label>Key ID</label><input name="keyId" placeholder="rzp_test_..." autocomplete="off" /></div><div><label>Key Secret <small class="h" id="ksNote"></small></label><input name="keySecret" type="password" autocomplete="new-password" placeholder="Leave blank to keep saved" /></div></div>
+   <label>Webhook secret (optional backup) <small class="h" id="wsNote"></small></label><input name="webhookSecret" type="password" autocomplete="new-password" placeholder="Leave blank to keep saved" />
+   <p class="h" style="margin-top:6px">Webhook URL for Razorpay dashboard: <b id="whUrl"></b> (event: payment.captured)</p>
+   <h2 style="font-size:20px;margin-top:20px">Manual payment details</h2>
+   <div class="g2"><div><label>UPI ID</label><input name="upiId" /></div><div><label>Payee name (as on UPI)</label><input name="payeeName" /></div><div><label>Note shown to bidder</label><input name="manualNote" /></div></div>
+   <label>Bank details</label><textarea name="bankDetails" rows="3" placeholder="Account name, number, IFSC, bank"></textarea>
+   <label>Reason shown to visitors (why no online payment yet)</label><textarea name="gatewayReason" rows="3"></textarea>
+   <p style="margin-top:12px"><button class="btn g" type="submit">Save payment settings</button></p>
+  </form></section>
+ <section id="t-settings" class="hidden"><h2>Settings</h2>
+  <form class="card" id="setForm"><div class="g2"><div><label>Support phone</label><input name="contactPhone" /></div><div><label>Support email</label><input name="contactEmail" type="email" /></div></div>
+   <h3 style="margin-top:18px">Email alerts via Gmail (optional)</h3><p class="h">Gmail needs an App Password (Google Account, Security, 2-Step Verification, App passwords). Do not use your normal Gmail password.</p>
+   <div class="g2"><div><label>Gmail address</label><input name="smtpUser" type="email" /></div><div><label>App password <small class="h" id="spNote"></small></label><input name="smtpPass" type="password" autocomplete="new-password" placeholder="Leave blank to keep saved" /></div></div>
+   <p style="margin-top:12px"><button class="btn g" type="submit">Save settings</button></p></form>
+  <form class="card" id="pwForm"><h3>Change owner password</h3><div class="g2"><div><label>Current password</label><input name="current" type="password" required autocomplete="current-password" /></div><div><label>New password (10+ characters)</label><input name="next" type="password" required minlength="10" autocomplete="new-password" /></div></div>
+   <p style="margin-top:12px"><button class="btn" type="submit">Change password</button></p></form></section>
+ <section id="t-cycle" class="hidden"><h2>Cycle and reset</h2>
+  <div class="card"><p>Cycle <b id="cNum"></b> ends <b id="cEnd"></b>. Closing logs the Rank 1 holder in Top Scores, archives the live bids and starts a new 48-hour cycle. This also happens automatically when the timer ends.</p><p style="margin-top:12px"><button class="btn g" id="closeCycle">Close cycle now</button></p></div>
+  <div class="card"><h3>Reset board data</h3><p class="h">Deletes all bids, Top Scores and restarts at Cycle 1. Tickets and settings are kept. This cannot be undone.</p><label>Type RESET to confirm</label><input id="rtxt" style="max-width:220px" /><p style="margin-top:12px"><button class="btn r" id="doReset">Reset data</button></p></div>
+ </section>
+</main></div>
+
+<script>
+(function(){
+'use strict';
+var D=null,$=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var inr=function(n){return '₹'+Math.round(Number(n||0)).toLocaleString('en-IN')};
+function call(p,b){return fetch(p,b!==undefined?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{}).then(function(r){return r.json().then(function(j){if(r.status===401&&p!=='/api/admin/login'){show(false);throw new Error('Session expired')}if(!r.ok)throw new Error(j.error||'Error');return j})})}
+function flash(m,bad){var f=$('#flash');f.innerHTML='<div class="msg '+(bad?'err':'ok')+'">'+esc(m)+'</div>';setTimeout(function(){f.innerHTML=''},4500)}
+function show(auth){$('#loginView').classList.toggle('hidden',auth);$('#app').classList.toggle('hidden',!auth)}
+var prevC=null,es=null;
+function counts(d){return {pend:d.entries.filter(function(e){return e.status==='pending'}).length,proof:d.entries.filter(function(e){return e.status==='pending'&&e.proof}).length,tix:d.tickets.filter(function(t){return t.status==='open'}).length}}
+function live(){if(es||!window.EventSource)return;es=new EventSource('/api/admin/stream');es.addEventListener('change',function(){clearTimeout(live.t);live.t=setTimeout(load,300)});es.onerror=function(){es.close();es=null;setTimeout(load,5000)}}
+function load(){return call('/api/admin/data').then(function(d){var c=counts(d);if(prevC){if(c.proof>prevC.proof)flash('Payment screenshot received');else if(c.pend>prevC.pend)flash('New bid received');else if(c.tix>prevC.tix)flash('New support ticket')}prevC=c;D=d;show(true);draw();live()}).catch(function(){show(false)})}
+
+function draw(){
+ $('#warn').innerHTML=D.mustChange?'<div class="msg warn">You are still using the default owner password. Change it now in Settings.</div>':'';
+ var st=function(s){return '<span class="tag t-'+esc(s)+'">'+esc(s)+'</span>'};
+ var es=D.entries.slice().sort(function(a,b){return b.created_at-a.created_at});
+ $('#eBody').innerHTML=es.length?es.map(function(e){return '<tr><td>'+st(e.status)+'<br><small>'+esc(new Date(e.created_at).toLocaleString())+'</small></td><td><b>'+esc(e.full_name)+'</b><br>'+esc(e.brand_name)+'</td><td>'+esc(e.pitch)+'<br><small>Ref AH-'+esc(e.id.toUpperCase())+(e.paymentId?' | pay '+esc(e.paymentId):'')+'</small>'+(e.proof?'<br><a href="/api/admin/proofs/'+e.id+'" target="_blank" rel="noopener"><b>View screenshot</b></a> | UTR: '+esc(e.proof.utr||'not given')+(e.dupUtr?' <b style="color:var(--red)">DUPLICATE UTR</b>':''):(e.status==='pending'?'<br><small>No screenshot yet</small>':''))+'</td><td><b>'+inr(e.amount_inr)+'</b></td><td>'+esc(e.email)+'<br>'+esc(e.phone)+'</td><td><div class="acts">'+(e.status==='pending'||e.status==='rejected'?'<button class="btn s sm" data-a="approve" data-id="'+e.id+'">Mark paid, go live</button>':'')+(e.status==='pending'?'<button class="btn l sm" data-a="reject" data-id="'+e.id+'">Reject</button>':'')+'<button class="btn l sm" data-a="edit" data-id="'+e.id+'">Edit</button><button class="btn r sm" data-a="delete" data-id="'+e.id+'">Delete</button></div></td></tr>'}).join(''):'<tr><td colspan="6">No bids yet.</td></tr>';
+ var pend=D.entries.filter(function(e){return e.status==='pending'}).length;$('#bBadge').textContent=pend?'('+pend+')':'';
+ var open=D.tickets.filter(function(t){return t.status==='open'}).length;$('#tBadge').textContent=open?'('+open+')':'';
+ $('#tList').innerHTML=D.tickets.length?D.tickets.map(function(t){return '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(t.id)+': '+esc(t.subject)+'</b>'+st(t.status)+'</div><p class="h" style="color:#625F57">'+esc(t.name)+' | <a href="mailto:'+esc(t.email)+'?subject='+encodeURIComponent('Re: '+t.id+' '+t.subject)+'">'+esc(t.email)+'</a> | '+esc(t.phone)+' | '+esc(new Date(t.created_at).toLocaleString())+'</p><p style="margin:8px 0;white-space:pre-wrap">'+esc(t.message)+'</p><div class="g2"><input data-note="'+t.id+'" placeholder="Private note" value="'+esc(t.note)+'" /><div class="acts"><button class="btn l sm" data-ts="open" data-id="'+t.id+'">Open</button><button class="btn l sm" data-ts="progress" data-id="'+t.id+'">In progress</button><button class="btn s sm" data-ts="resolved" data-id="'+t.id+'">Resolved</button></div></div></div>'}).join(''):'<div class="card">No tickets yet.</div>';
+ var s=D.settings,pf=$('#payForm'),sf=$('#setForm');
+ pf.paymentMode.value=s.paymentMode;pf.keyId.value=s.keyId||'';pf.upiId.value=s.upiId||'';pf.payeeName.value=s.payeeName||'';pf.manualNote.value=s.manualNote||'';pf.bankDetails.value=s.bankDetails||'';pf.gatewayReason.value=s.gatewayReason||'';
+ $('#ksNote').textContent=s.hasKeySecret?'(saved)':'';$('#wsNote').textContent=s.hasWebhookSecret?'(saved)':'';$('#spNote').textContent=s.hasSmtpPass?'(saved)':'';
+ $('#whUrl').textContent=location.origin+'/api/payments/webhook';
+ sf.contactPhone.value=s.contactPhone||'';sf.contactEmail.value=s.contactEmail||'';sf.smtpUser.value=s.smtpUser||'';
+ $('#cNum').textContent='#'+D.cycle.number;$('#cEnd').textContent=new Date(D.cycle.endsAt).toLocaleString()}
+
+function formObj(f){var o={};new FormData(f).forEach(function(v,k){if(v!=='')o[k]=v});return o}
+function saveSettings(f,extra){var o=formObj(f);
+ ['upiId','payeeName','bankDetails','gatewayReason','manualNote','smtpUser','contactPhone','contactEmail','keyId'].forEach(function(k){if(f[k]&&o[k]===undefined)o[k]=''});
+ return call('/api/admin/settings',o).then(function(){flash('Saved');return load()}).catch(function(e){flash(e.message,true);load()})}
+$('#payForm').addEventListener('submit',function(e){e.preventDefault();saveSettings(e.target)});
+$('#setForm').addEventListener('submit',function(e){e.preventDefault();saveSettings(e.target)});
+$('#pwForm').addEventListener('submit',function(e){e.preventDefault();call('/api/admin/password',formObj(e.target)).then(function(){flash('Password changed');e.target.reset();load()}).catch(function(x){flash(x.message,true)})});
+
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest('button');if(!b)return;var id=b.dataset.id;
+ if(b.dataset.a){var a=b.dataset.a;
+  if(a==='delete'&&!confirm('Delete this bid permanently?'))return;
+  if(a==='approve'&&!confirm('Confirm you have received this payment? The spot will go live.'))return;
+  if(a==='edit'){var e=D.entries.filter(function(x){return x.id===id})[0];
+   var amt=prompt('Amount (INR)',e.amount_inr);if(amt===null)return;var met=prompt('Milestone shown in Top Scores',e.metric||'Self-Reported');if(met===null)return;
+   return call('/api/admin/entries/'+id+'/edit',{amount_inr:amt,metric:met}).then(function(){flash('Updated');load()}).catch(function(x){flash(x.message,true)})}
+  return call('/api/admin/entries/'+id+'/'+a,{}).then(function(){flash('Done');load()}).catch(function(x){flash(x.message,true)})}
+ if(b.dataset.ts){var n=document.querySelector('[data-note="'+id+'"]');return call('/api/admin/tickets/'+id,{status:b.dataset.ts,note:n?n.value:''}).then(function(){flash('Ticket updated');load()}).catch(function(x){flash(x.message,true)})}
+});
+$('#closeCycle').onclick=function(){if(confirm('Close this cycle now?'))call('/api/admin/cycle/close',{}).then(function(){flash('Cycle closed');load()}).catch(function(x){flash(x.message,true)})};
+$('#doReset').onclick=function(){call('/api/admin/reset',{confirm:$('#rtxt').value.trim()}).then(function(){$('#rtxt').value='';flash('Board data reset');load()}).catch(function(x){flash(x.message,true)})};
+$('#nav').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;$$('#nav button').forEach(function(x){x.setAttribute('aria-selected',x===b)});$$('main section').forEach(function(s){s.classList.toggle('hidden',s.id!=='t-'+b.dataset.t)})});
+$('#logout').onclick=function(){call('/api/admin/logout',{}).then(function(){if(es){es.close();es=null}prevC=null;show(false)})};
+$('#lForm').addEventListener('submit',function(e){e.preventDefault();call('/api/admin/login',{password:$('#lp').value}).then(function(){$('#lp').value='';load()}).catch(function(x){$('#lErr').innerHTML='<div class="msg err">'+esc(x.message)+'</div>'})});
+load();
+})();
+</script></body></html>
